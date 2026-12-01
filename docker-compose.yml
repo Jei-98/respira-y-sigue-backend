@@ -1,0 +1,90 @@
+# Respira y Sigue - este archivo vive en la RAIZ del repositorio del BACKEND (junto a artisan).
+# Requisito: el repositorio del frontend clonado AL LADO, en la misma carpeta padre:
+#   respira/
+#   ├── respira-y-sigue-backend/    <- aqui se ejecuta docker compose
+#   └── respira-y-sigue-frontend/
+#
+# Enciende todo:            docker compose up --build
+# Solo backend (sin front): docker compose up --build db backend scheduler mailpit
+# Apaga todo:               docker compose down
+services:
+
+  # Base de datos MySQL. Desde MySQL Workbench: host localhost, puerto 3307, usuario root, clave root
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: respira_y_sigue
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      TZ: America/Bogota
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Laravel: la API en http://localhost:8000/api
+  backend:
+    build: .
+    command: serve
+    environment: &laravel-env
+      APP_URL: http://localhost:8000
+      FRONTEND_URL: http://localhost:8080
+      DB_CONNECTION: mysql
+      DB_HOST: db                # dentro de Docker se usa el nombre del contenedor, no 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: respira_y_sigue
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM_ADDRESS: no-responder@respirasigue.test
+      MAIL_FROM_NAME: "Respira y Sigue"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www               # guardas un archivo PHP y el cambio se ve al instante
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost:8000/up') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # Reloj de Laravel: cada minuto revisa si hay recordatorios para enviar por correo
+  scheduler:
+    build: .
+    command: php artisan schedule:work
+    environment: *laravel-env
+    volumes:
+      - .:/var/www
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Buzon de correo falso. Todos los correos llegan aqui: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+
+  # Spring Boot: se construye desde el repositorio del frontend clonado al lado
+  frontend:
+    build: ${FRONTEND_PATH:-../respira-y-sigue-frontend}
+    environment:
+      API_URL: http://backend:8000/api
+    ports:
+      - "8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db_data:

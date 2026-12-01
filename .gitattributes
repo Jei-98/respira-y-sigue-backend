@@ -1,0 +1,2 @@
+# Evita que Windows cambie los saltos de linea de los scripts (rompe Docker)
+*.sh text eol=lf
