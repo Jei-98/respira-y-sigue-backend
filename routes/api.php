@@ -31,7 +31,8 @@ Route::prefix('paginas')->group(function () {
 
     // Páginas que necesitan sesión: las agregan L4, L5, L6, L8, L9
     Route::middleware('auth:sanctum')->group(function () {
-        //
+        //L4 - Recordatorios
+        Route::get('recordatorios', [Paginas\RecordatoriosController::class, 'index']);
     });
 });
 
@@ -52,6 +53,10 @@ Route::prefix('acciones')->group(function () {
 
     // Formularios que necesitan sesión: los agregan las siguientes tareas
     Route::middleware('auth:sanctum')->group(function () {
-        //
+        //L4 - Recordatorios
+        Route::post('recordatorios', [Acciones\RecordatoriosController::class, 'crear']);
+        Route::post('recordatorios/{recordatorio}/alternar', [Acciones\RecordatoriosController::class, 'alternar']);
+        Route::post('recordatorios/{recordatorio}/eliminar', [Acciones\RecordatoriosController::class, 'eliminar']);
+        Route::post('recordatorios/{recordatorio}/probar', [Acciones\RecordatoriosController::class, 'probar']);
     });
 });
