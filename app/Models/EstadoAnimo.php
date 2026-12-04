@@ -11,6 +11,7 @@ class EstadoAnimo extends Model
     protected $fillable = [
         'user_id',
         'valor',
+        'nota',
         'fecha',
     ];
 
