@@ -25,6 +25,10 @@ Route::prefix('paginas')->group(function () {
     Route::get('login', [Paginas\CuentaController::class, 'login']);
     Route::get('registro', [Paginas\CuentaController::class, 'registro']);
 
+    // L3 - Recuperar contraseña
+    Route::get('olvide-contrasena', [Paginas\CuentaController::class, 'olvide']);
+    Route::get('restablecer', [Paginas\CuentaController::class, 'restablecer']);
+
     // Páginas que necesitan sesión: las agregan L4, L5, L6, L8, L9
     Route::middleware('auth:sanctum')->group(function () {
         //
@@ -41,6 +45,10 @@ Route::prefix('acciones')->group(function () {
     Route::post('login', [Acciones\CuentaController::class, 'login']);
     Route::post('registro', [Acciones\CuentaController::class, 'registro']);
     Route::post('logout', [Acciones\CuentaController::class, 'logout']);
+
+    // L3 - Recuperar contraseña
+    Route::post('olvide-contrasena', [Acciones\CuentaController::class, 'olvide']);
+    Route::post('restablecer', [Acciones\CuentaController::class, 'restablecer']);
 
     // Formularios que necesitan sesión: los agregan las siguientes tareas
     Route::middleware('auth:sanctum')->group(function () {

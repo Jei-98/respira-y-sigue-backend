@@ -7,6 +7,8 @@ use App\Http\Controllers\Puente\Responde;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class CuentaController extends Controller
 {
@@ -74,5 +76,60 @@ class CuentaController extends Controller
         $request->user('sanctum')?->currentAccessToken()?->delete();
 
         return $this->accion('/', ['mensaje' => 'Cerraste sesión. ¡Hasta pronto!'], ['cerrarSesion' => true]);
+    }
+    // L3: formulario "¿Olvidaste tu contraseña?"
+    public function olvide(Request $request)
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+        ], [
+            'email.required' => 'Escribe tu correo.',
+            'email.email' => 'Escribe un correo válido.',
+        ]);
+
+        // Envía el correo solo si el usuario existe.
+        Password::sendResetLink($request->only('email'));
+
+        // Siempre el mismo mensaje, para que nadie pueda averiguar qué correos están registrados.
+        return $this->accion('/olvide-contrasena', [
+            'mensaje' => 'Si el correo está registrado, te enviamos un enlace para cambiar tu contraseña. Revisa tu bandeja de entrada.',
+        ]);
+    }
+
+    // L3: formulario "Nueva contraseña"
+    public function restablecer(Request $request)
+    {
+        $request->validate([
+            'token' => ['required'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'min:8', 'confirmed'],
+        ], [
+            'password.required' => 'Escribe tu nueva contraseña.',
+            'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
+            'password.confirmed' => 'Las contraseñas no coinciden.',
+        ]);
+
+        $estado = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function (User $usuario, string $password) {
+                $usuario->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                // Cierra las sesiones abiertas con la contraseña vieja.
+                $usuario->tokens()->delete();
+            }
+        );
+
+        if ($estado === Password::PASSWORD_RESET) {
+            return $this->accion('/login', [
+                'mensaje' => 'Tu contraseña se cambió. Ya puedes entrar con la nueva.',
+            ]);
+        }
+
+        return $this->accion('/olvide-contrasena', [
+            'error' => 'El enlace no es válido o ya venció. Pide uno nuevo.',
+        ]);
     }
 }
