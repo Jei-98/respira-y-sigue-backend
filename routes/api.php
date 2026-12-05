@@ -40,6 +40,9 @@ Route::prefix('paginas')->group(function () {
                 // L6 - Test emocional
         Route::get('test-emocional', [Paginas\TestController::class, 'show']);
         Route::get('test-emocional/resultado/{test}', [Paginas\TestController::class, 'resultado']);
+                // L8 - Ejercicios
+        Route::get('ejercicios', [Paginas\EjerciciosController::class, 'index']);
+        Route::get('ejercicios/{id}', [Paginas\EjerciciosController::class, 'show'])->whereNumber('id');
     });
 });
 
@@ -72,6 +75,9 @@ Route::prefix('acciones')->group(function () {
         Route::post('perfil', [Acciones\PerfilController::class, 'actualizar']);
                 // L6 - Test emocional
         Route::post('test-emocional', [Acciones\TestController::class, 'guardar']);
+                // L8 - Ejercicios
+        Route::post('ejercicios/{id}/completar', [Acciones\EjerciciosController::class, 'completar'])->whereNumber('id');
+        Route::post('ejercicios/{id}/favorito', [Acciones\EjerciciosController::class, 'favorito'])->whereNumber('id');
 
     });
 });

@@ -66,10 +66,46 @@ class EjercicioSeeder extends Seeder
                 'instrucciones' => "1. Siéntate cómodamente y cierra los ojos.\n2. Repite mentalmente frases como: 'Que esté en paz, que esté bien, que esté libre de sufrimiento'.\n3. Dirige esos mismos deseos hacia alguien que quieres.\n4. Luego hacia una persona neutral, y finalmente hacia todos los seres.\n5. Termina notando cómo te sientes.",
                 'duracion_minutos' => 10,
             ],
+            [
+                'categoria' => 'respiracion',
+                'titulo' => 'Respiración en caja',
+                'descripcion' => 'Un ritmo parejo de cuatro tiempos que ayuda a recuperar la calma y la concentración.',
+                'instrucciones' => "1. Siéntate con la espalda recta y los pies apoyados en el suelo.\n2. Inhala por la nariz contando hasta 4.\n3. Sostén el aire contando hasta 4.\n4. Exhala despacio por la boca contando hasta 4.\n5. Mantén los pulmones vacíos contando hasta 4.\n6. Repite el ciclo durante 4 o 5 minutos.",
+                'duracion_minutos' => 5,
+            ],
+            [
+                'categoria' => 'respiracion',
+                'titulo' => 'Suspiro de alivio',
+                'descripcion' => 'Una respiración corta con una exhalación larga para soltar la tensión rápidamente.',
+                'instrucciones' => "1. Inhala profundamente por la nariz.\n2. Antes de exhalar, toma un poco más de aire por la nariz para llenar del todo los pulmones.\n3. Exhala por la boca de forma lenta y prolongada, como un suspiro.\n4. Repite entre 3 y 5 veces, notando cómo se relajan tus hombros.",
+                'duracion_minutos' => 3,
+            ],
+            [
+                'categoria' => 'relajacion',
+                'titulo' => 'Visualización de un lugar seguro',
+                'descripcion' => 'Imagina un lugar donde te sientas tranquilo para relajar el cuerpo y la mente.',
+                'instrucciones' => "1. Siéntate o acuéstate cómodamente y cierra los ojos.\n2. Respira profundo tres veces.\n3. Imagina un lugar donde te sientas en paz: una playa, un bosque o tu habitación.\n4. Recorre ese lugar con tus sentidos: lo que ves, escuchas, hueles y sientes.\n5. Quédate ahí unos minutos y, al terminar, abre los ojos lentamente.",
+                'duracion_minutos' => 8,
+            ],
+            [
+                'categoria' => 'mindfulness',
+                'titulo' => 'Caminata consciente',
+                'descripcion' => 'Camina despacio prestando atención a cada paso para conectar con el presente.',
+                'instrucciones' => "1. Elige un recorrido corto, de unos 10 pasos, en un lugar tranquilo.\n2. Camina muy despacio, sintiendo cómo el pie se levanta, avanza y se apoya.\n3. Nota tu respiración y el movimiento de tu cuerpo.\n4. Si tu mente se distrae, vuelve a la sensación de los pasos.\n5. Al llegar al final, haz una pausa, gira y vuelve a empezar.",
+                'duracion_minutos' => 10,
+            ],
+            [
+                'categoria' => 'meditacion',
+                'titulo' => 'Meditación de gratitud',
+                'descripcion' => 'Un momento para reconocer lo bueno de tu día y terminar con una sensación de calma.',
+                'instrucciones' => "1. Siéntate cómodamente y cierra los ojos.\n2. Respira con calma unos instantes.\n3. Piensa en tres cosas, por pequeñas que sean, por las que te sientes agradecido hoy.\n4. Detente en cada una y nota cómo se siente en tu cuerpo.\n5. Termina con una respiración profunda y abre los ojos.",
+                'duracion_minutos' => 7,
+            ],
         ];
 
+        // updateOrCreate por título: se puede correr varias veces sin duplicar ejercicios
         foreach ($ejercicios as $ejercicio) {
-            Ejercicio::create($ejercicio);
+            Ejercicio::updateOrCreate(['titulo' => $ejercicio['titulo']], $ejercicio);
         }
     }
 }
