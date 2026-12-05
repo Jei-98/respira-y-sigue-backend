@@ -36,6 +36,9 @@ Route::prefix('paginas')->group(function () {
                 // L5 - Panel y perfil
         Route::get('dashboard', [Paginas\DashboardController::class, 'show']);
         Route::get('perfil', [Paginas\PerfilController::class, 'show']);
+                // L6 - Test emocional
+        Route::get('test-emocional', [Paginas\TestController::class, 'show']);
+        Route::get('test-emocional/resultado/{test}', [Paginas\TestController::class, 'resultado']);
     });
 });
 
@@ -63,5 +66,7 @@ Route::prefix('acciones')->group(function () {
         Route::post('recordatorios/{recordatorio}/probar', [Acciones\RecordatoriosController::class, 'probar']);
                 // L5 - Perfil
         Route::post('perfil', [Acciones\PerfilController::class, 'actualizar']);
+                // L6 - Test emocional
+        Route::post('test-emocional', [Acciones\TestController::class, 'guardar']);
     });
 });
