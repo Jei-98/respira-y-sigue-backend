@@ -29,6 +29,8 @@ Route::prefix('paginas')->group(function () {
     // L3 - Recuperar contraseña
     Route::get('olvide-contrasena', [Paginas\CuentaController::class, 'olvide']);
     Route::get('restablecer', [Paginas\CuentaController::class, 'restablecer']);
+     // L10 - Ayuda (pública)
+    Route::get('ayuda', [Paginas\AyudaController::class, 'index']);
 
     // Páginas que necesitan sesión: las agregan L4, L5, L6, L8, L9
     Route::middleware('auth:sanctum')->group(function () {
