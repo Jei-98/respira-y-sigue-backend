@@ -43,6 +43,9 @@ Route::prefix('paginas')->group(function () {
                 // L8 - Ejercicios
         Route::get('ejercicios', [Paginas\EjerciciosController::class, 'index']);
         Route::get('ejercicios/{id}', [Paginas\EjerciciosController::class, 'show'])->whereNumber('id');
+                 // L9 - Recursos
+        Route::get('recursos', [Paginas\RecursosController::class, 'index']);
+        Route::get('recursos/{id}', [Paginas\RecursosController::class, 'show'])->whereNumber('id');
     });
 });
 
@@ -78,6 +81,8 @@ Route::prefix('acciones')->group(function () {
                 // L8 - Ejercicios
         Route::post('ejercicios/{id}/completar', [Acciones\EjerciciosController::class, 'completar'])->whereNumber('id');
         Route::post('ejercicios/{id}/favorito', [Acciones\EjerciciosController::class, 'favorito'])->whereNumber('id');
+                // L9 - Recursos
+        Route::post('recursos/{id}/favorito', [Acciones\RecursosController::class, 'favorito'])->whereNumber('id');
 
     });
 });
