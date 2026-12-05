@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
         EjercicioSeeder::class,
         RecursoSeeder::class,
         FraseSeeder::class,
+        LineaAyudaSeeder::class,
     ]);
     }
 }
