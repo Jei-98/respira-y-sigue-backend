@@ -24,6 +24,7 @@ Route::prefix('paginas')->group(function () {
     // L2 - Cuenta
     Route::get('login', [Paginas\CuentaController::class, 'login']);
     Route::get('registro', [Paginas\CuentaController::class, 'registro']);
+    Route::get('inicio', [Paginas\InicioController::class, 'inicio']);
 
     // L3 - Recuperar contraseña
     Route::get('olvide-contrasena', [Paginas\CuentaController::class, 'olvide']);
@@ -64,9 +65,13 @@ Route::prefix('acciones')->group(function () {
         Route::post('recordatorios/{recordatorio}/alternar', [Acciones\RecordatoriosController::class, 'alternar']);
         Route::post('recordatorios/{recordatorio}/eliminar', [Acciones\RecordatoriosController::class, 'eliminar']);
         Route::post('recordatorios/{recordatorio}/probar', [Acciones\RecordatoriosController::class, 'probar']);
+
+        Route::post('animo', [Acciones\AnimoController::class, 'guardar']);
+
                 // L5 - Perfil
         Route::post('perfil', [Acciones\PerfilController::class, 'actualizar']);
                 // L6 - Test emocional
         Route::post('test-emocional', [Acciones\TestController::class, 'guardar']);
+
     });
 });
