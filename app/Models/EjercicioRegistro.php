@@ -13,6 +13,15 @@ class EjercicioRegistro extends Model
     protected $fillable = [
         'user_id',
         'ejercicio_id',
+        'minutos',
+        'animo_despues',
         'completado_en',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'completado_en' => 'datetime',
+        ];
+    }
 }
