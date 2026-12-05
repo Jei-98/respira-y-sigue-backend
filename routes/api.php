@@ -34,6 +34,12 @@ Route::prefix('paginas')->group(function () {
     Route::middleware('auth:sanctum')->group(function () {
         //L4 - Recordatorios
         Route::get('recordatorios', [Paginas\RecordatoriosController::class, 'index']);
+                // L5 - Panel y perfil
+        Route::get('dashboard', [Paginas\DashboardController::class, 'show']);
+        Route::get('perfil', [Paginas\PerfilController::class, 'show']);
+                // L6 - Test emocional
+        Route::get('test-emocional', [Paginas\TestController::class, 'show']);
+        Route::get('test-emocional/resultado/{test}', [Paginas\TestController::class, 'resultado']);
     });
 });
 
@@ -59,6 +65,13 @@ Route::prefix('acciones')->group(function () {
         Route::post('recordatorios/{recordatorio}/alternar', [Acciones\RecordatoriosController::class, 'alternar']);
         Route::post('recordatorios/{recordatorio}/eliminar', [Acciones\RecordatoriosController::class, 'eliminar']);
         Route::post('recordatorios/{recordatorio}/probar', [Acciones\RecordatoriosController::class, 'probar']);
+
         Route::post('animo', [Acciones\AnimoController::class, 'guardar']);
+
+                // L5 - Perfil
+        Route::post('perfil', [Acciones\PerfilController::class, 'actualizar']);
+                // L6 - Test emocional
+        Route::post('test-emocional', [Acciones\TestController::class, 'guardar']);
+
     });
 });
