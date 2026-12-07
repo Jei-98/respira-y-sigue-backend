@@ -18,6 +18,8 @@ class AnimoController extends Controller
         $datos = $request->validate([
             'valor' => ['required', 'integer', 'between:1,5'],
             'nota' => ['nullable', 'string', 'max:500'],
+            // Desde qué página se envió: el inicio (/) o el panel (/dashboard)
+            'volver' => ['nullable', 'in:/,/dashboard'],
         ], [
             'valor.required' => 'Elige cómo te sientes hoy.',
             'valor.integer' => 'Elige una opción válida.',
@@ -31,7 +33,7 @@ class AnimoController extends Controller
             ['valor' => $datos['valor'], 'nota' => $datos['nota'] ?? null],
         );
 
-        return $this->accion('/', [
+        return $this->accion($datos['volver'] ?? '/', [
             'resultado' => $recomendaciones->para((int) $datos['valor']),
         ]);
     }

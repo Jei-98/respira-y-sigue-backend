@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Ya no hay página de login en Laravel: quien no tenga sesión va al login de Spring.
+        // (El puente siempre pide JSON, así que a él le llega un 401.)
+        $middleware->redirectGuestsTo(fn () => config('app.frontend_url').'/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

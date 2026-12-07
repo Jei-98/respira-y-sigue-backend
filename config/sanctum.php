@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Igual que la sesión de Spring (2 horas). Después hay que volver a entrar.
+    'expiration' => 120,
 
     /*
     |--------------------------------------------------------------------------

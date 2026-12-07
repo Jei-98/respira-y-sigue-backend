@@ -12,3 +12,6 @@ Artisan::command('inspire', function () {
 
 // L4: cada minuto revisa si hay recordatorios para enviar por correo
 Schedule::command('recordatorios:enviar')->everyMinute();
+
+// Borra de la base de datos los tokens que vencieron hace más de un día
+Schedule::command('sanctum:prune-expired --hours=24')->daily();

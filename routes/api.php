@@ -58,12 +58,13 @@ Route::prefix('paginas')->group(function () {
 */
 Route::prefix('acciones')->group(function () {
     // L2 - Cuenta
-    Route::post('login', [Acciones\CuentaController::class, 'login']);
+    // Máximo 5 intentos por minuto para el mismo correo (ver AppServiceProvider)
+    Route::post('login', [Acciones\CuentaController::class, 'login'])->middleware('throttle:login');
     Route::post('registro', [Acciones\CuentaController::class, 'registro']);
     Route::post('logout', [Acciones\CuentaController::class, 'logout']);
 
     // L3 - Recuperar contraseña
-    Route::post('olvide-contrasena', [Acciones\CuentaController::class, 'olvide']);
+    Route::post('olvide-contrasena', [Acciones\CuentaController::class, 'olvide'])->middleware('throttle:correos');
     Route::post('restablecer', [Acciones\CuentaController::class, 'restablecer']);
 
     // Formularios que necesitan sesión: los agregan las siguientes tareas
