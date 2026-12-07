@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Paginas;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Puente\Responde;
+use App\Models\Ejercicio;
 use App\Models\TestEmocional;
 use Illuminate\Http\Request;
 
@@ -16,15 +17,14 @@ class TestController extends Controller
     // L6: página /test-emocional (las preguntas)
     public function show(Request $request)
     {
-        $opciones = collect(TestEmocional::OPCIONES)
-            ->map(fn ($texto, $valor) => ['valor' => $valor, 'texto' => $texto])
-            ->values();
-
+        // Cada pregunta con sus propias respuestas (de la que más suma a la que menos)
         $preguntas = collect(TestEmocional::PREGUNTAS)
             ->map(fn ($texto, $id) => [
                 'id' => $id,
                 'texto' => $texto,
-                'opciones' => $opciones,
+                'opciones' => collect(TestEmocional::RESPUESTAS[$id])
+                    ->map(fn ($respuesta, $valor) => ['valor' => $valor, 'texto' => $respuesta])
+                    ->values(),
             ])
             ->values();
 
@@ -52,6 +52,19 @@ class TestController extends Controller
             array_search($test->nivel_ansiedad, self::ORDEN_NIVELES),
         )];
 
+        // Ejercicios concretos de la categoría recomendada: el primero es "el" recomendado
+        $ejercicios = Ejercicio::where('categoria', $test->categoria_slug)
+            ->orderBy('id')
+            ->limit(4)
+            ->get()
+            ->map(fn ($e) => [
+                'id' => $e->id,
+                'titulo' => $e->titulo,
+                'descripcion' => $e->descripcion,
+                'duracionMinutos' => $e->duracion_minutos,
+                'url' => '/ejercicios/'.$e->id,
+            ]);
+
         return $this->pagina('test-emocional-resultado', [
             'test' => [
                 'id' => $test->id,
@@ -71,7 +84,36 @@ class TestController extends Controller
                 'recomendacion' => $test->categoria_recomendada,
                 'categoria' => $test->categoria_slug,
                 'urlEjercicios' => '/ejercicios?categoria='.$test->categoria_slug,
+
+                // Por qué se recomienda eso, en palabras sencillas
+                'explicacion' => $this->explicacion($test),
             ],
+
+            // El ejercicio principal (o null si no hay ejercicios de esa categoría)
+            'ejercicioRecomendado' => $ejercicios->first(),
+            // Otros ejercicios de la misma categoría
+            'otrosEjercicios' => $ejercicios->slice(1)->values(),
         ]);
+    }
+
+    private function explicacion(TestEmocional $test): string
+    {
+        if ($test->nivel_estres === 'Bajo' && $test->nivel_ansiedad === 'Bajo') {
+            return 'Tu estrés y tu ansiedad salieron bajos. ¡Bien! Te recomendamos '
+                .$test->categoria_recomendada.' para mantener ese equilibrio.';
+        }
+
+        if ($test->puntaje_estres > $test->puntaje_ansiedad) {
+            return 'Hoy pesa más el estrés (nivel '.mb_strtolower($test->nivel_estres).', '.$test->puntaje_estres
+                .' de 20) que la ansiedad. Por eso te recomendamos '.$test->categoria_recomendada.'.';
+        }
+
+        if ($test->puntaje_ansiedad > $test->puntaje_estres) {
+            return 'Hoy pesa más la ansiedad (nivel '.mb_strtolower($test->nivel_ansiedad).', '.$test->puntaje_ansiedad
+                .' de 20) que el estrés. Por eso te recomendamos '.$test->categoria_recomendada.'.';
+        }
+
+        return 'Tu estrés y tu ansiedad salieron parecidos ('.$test->puntaje_estres
+            .' de 20). Por eso te recomendamos '.$test->categoria_recomendada.'.';
     }
 }

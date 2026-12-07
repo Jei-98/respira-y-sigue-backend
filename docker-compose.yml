@@ -44,10 +44,19 @@ services:
       MAIL_PORT: 1025
       MAIL_FROM_ADDRESS: no-responder@respirasigue.test
       MAIL_FROM_NAME: "Respira y Sigue"
+      # Correos REALES por Gmail (opcional). Si estas dos líneas están en el .env de esta carpeta,
+      # los correos salen por Gmail; si no, llegan a Mailpit (http://localhost:8025).
+      #   GMAIL_USUARIO=tucorreo@gmail.com
+      #   GMAIL_CLAVE_APP=abcdefghijklmnop   <- "contraseña de aplicación" de Google, NO tu contraseña normal
+      GMAIL_USUARIO: ${GMAIL_USUARIO:-}
+      GMAIL_CLAVE_APP: ${GMAIL_CLAVE_APP:-}
+      # Atiende varias peticiones a la vez (antes era una por una y por eso la app se sentía lenta)
+      PHP_CLI_SERVER_WORKERS: 4
     ports:
       - "8000:8000"
     volumes:
       - .:/var/www               # guardas un archivo PHP y el cambio se ve al instante
+      - vendor:/var/www/vendor   # las librerías viven dentro de Docker: en Windows leerlas de la carpeta era muy lento
     depends_on:
       db:
         condition: service_healthy
@@ -65,6 +74,7 @@ services:
     environment: *laravel-env
     volumes:
       - .:/var/www
+      - vendor:/var/www/vendor
     depends_on:
       backend:
         condition: service_healthy
@@ -88,3 +98,4 @@ services:
 
 volumes:
   db_data:
+  vendor:
