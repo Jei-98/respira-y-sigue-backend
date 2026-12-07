@@ -31,6 +31,10 @@ class RecursosController extends Controller
             $mensaje = 'Agregaste el recurso a tus favoritos.';
         }
 
-        return $this->accion('/recursos', ['mensaje' => $mensaje]);
+        // Vuelve a la misma lista (con su filtro, búsqueda y página), si el formulario lo indicó.
+        $volver = $request->input('volver');
+        $destino = is_string($volver) && preg_match('~^/recursos(\?[^\s#]*)?$~D', $volver) ? $volver : '/recursos';
+
+        return $this->accion($destino, ['mensaje' => $mensaje]);
     }
 }

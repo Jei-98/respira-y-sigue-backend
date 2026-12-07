@@ -7,6 +7,7 @@ use App\Http\Controllers\Puente\Responde;
 use App\Models\Ejercicio;
 use App\Models\EjercicioRegistro;
 use App\Models\EstadoAnimo;
+use App\Models\Frase;
 use App\Models\Recordatorio;
 use App\Models\TestEmocional;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class DashboardController extends Controller
 
     private const DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'];
 
-    // Las mismas frases del panel anterior
+    // Solo se usan si la tabla "frases" está vacía (la frase normal sale de la base, igual que en el inicio)
     private const FRASES = [
         'No tienes que ser perfecto para avanzar, solo tienes que seguir.',
         'Respira. Estás exactamente donde necesitas estar.',
@@ -37,6 +38,7 @@ class DashboardController extends Controller
         $animoHoy = EstadoAnimo::where('user_id', $usuarioId)
             ->whereDate('fecha', now())
             ->value('valor');
+        $animoHoy = $animoHoy === null ? null : (int) $animoHoy;
 
         $ejerciciosSemana = EjercicioRegistro::where('user_id', $usuarioId)
             ->where('completado_en', '>=', now()->startOfWeek())
@@ -52,7 +54,9 @@ class DashboardController extends Controller
             'historial' => $this->historial($usuarioId),
 
             // Extras del panel anterior (el diseño puede usarlos si quiere)
-            'frase' => self::FRASES[now()->dayOfYear % count(self::FRASES)],
+            // La misma frase que muestra la página de inicio
+            'frase' => Frase::where('dia_semana', now()->dayOfWeek)->value('texto')
+                ?? self::FRASES[now()->dayOfWeek % count(self::FRASES)],
             'ejerciciosSemana' => $ejerciciosSemana,
             'metaSemanal' => $metaSemanal,
             'progreso' => (int) min(100, round($ejerciciosSemana / $metaSemanal * 100)),
@@ -105,6 +109,10 @@ class DashboardController extends Controller
     }
 
     // Ejercicio sugerido: según el test de hoy; si no hay test y el ánimo es bajo, uno de respiración.
+    // Ejercicio recomendado. Es el MISMO durante todo el día (no cambia al recargar):
+    // - si hizo el test hoy: uno de la categoría que recomendó el test;
+    // - si no hay test pero marcó su ánimo: respiración si está mal (1-2), cualquiera si está bien;
+    // - si no hizo ni el test ni marcó su ánimo: null, y el panel invita a hacer el test.
     private function sugerencia(int $usuarioId, ?int $animoHoy): ?array
     {
         $testHoy = TestEmocional::where('user_id', $usuarioId)
@@ -112,20 +120,32 @@ class DashboardController extends Controller
             ->latest()
             ->first();
 
-        $consulta = Ejercicio::query();
+        if (! $testHoy && $animoHoy === null) {
+            return null;
+        }
+
+        $consulta = Ejercicio::query()->orderBy('id');
 
         if ($testHoy) {
             $consulta->where('categoria', $testHoy->categoria_slug);
-        } elseif ($animoHoy !== null && $animoHoy <= 2) {
+        } elseif ($animoHoy <= 2) {
             $consulta->where('categoria', 'respiracion');
         }
 
-        $ejercicio = $consulta->inRandomOrder()->first() ?? Ejercicio::inRandomOrder()->first();
+        $ids = $consulta->pluck('id');
+        if ($ids->isEmpty()) {
+            $ids = Ejercicio::orderBy('id')->pluck('id');
+        }
+        if ($ids->isEmpty()) {
+            return null;
+        }
 
-        return $ejercicio
-            ? ['titulo' => $ejercicio->titulo, 'url' => '/ejercicios/'.$ejercicio->id]
-            : null;
+        // Se elige con el día del año y la persona: cambia de un día a otro, no entre recargas.
+        $ejercicio = Ejercicio::find($ids[($usuarioId + now()->dayOfYear) % $ids->count()]);
+
+        return ['titulo' => $ejercicio->titulo, 'url' => '/ejercicios/'.$ejercicio->id];
     }
+
 
     // Los últimos 7 días (de más antiguo a hoy). Los días sin registro valen 0.
     private function historial(int $usuarioId)

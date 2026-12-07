@@ -58,6 +58,10 @@ class EjerciciosController extends Controller
             $mensaje = 'Agregaste el ejercicio a tus favoritos.';
         }
 
-        return $this->accion('/ejercicios', ['mensaje' => $mensaje]);
+        // Vuelve a la misma lista (con su filtro, búsqueda y página), si el formulario lo indicó.
+        $volver = $request->input('volver');
+        $destino = is_string($volver) && preg_match('~^/ejercicios(\?[^\s#]*)?$~D', $volver) ? $volver : '/ejercicios';
+
+        return $this->accion($destino, ['mensaje' => $mensaje]);
     }
 }
