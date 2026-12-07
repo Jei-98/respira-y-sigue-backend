@@ -33,13 +33,19 @@ class TestEmocional extends Model
         10 => '¿Sientes miedo o inquietud frente a situaciones cotidianas?',
     ];
 
-    // Las 5 opciones de respuesta, con su puntaje.
-    public const OPCIONES = [
-        4 => 'Casi siempre',
-        3 => 'Frecuentemente',
-        2 => 'A veces',
-        1 => 'Rara vez',
-        0 => 'Nunca',
+    // Respuestas de cada pregunta, de la que más suma (4) a la que menos (0).
+    // Cada pregunta tiene sus propias respuestas para que tengan sentido con lo que se pregunta.
+    public const RESPUESTAS = [
+        1 => [4 => 'Muy alto', 3 => 'Alto', 2 => 'Moderado', 1 => 'Bajo', 0 => 'Muy bajo o nada'],
+        2 => [4 => 'Sí, no logré concentrarme', 3 => 'Sí, bastante', 2 => 'Un poco', 1 => 'Casi nada', 0 => 'No, me concentré bien'],
+        3 => [4 => 'Sí, mucha y casi todo el día', 3 => 'Sí, bastante', 2 => 'Algo, de vez en cuando', 1 => 'Muy poca', 0 => 'No, nada'],
+        4 => [4 => 'Sí, siento que no puedo con todo', 3 => 'Sí, bastantes', 2 => 'Algunas, pero las manejo', 1 => 'Pocas', 0 => 'No, para nada'],
+        5 => [4 => 'Sí, no logro relajarme', 3 => 'Me cuesta bastante', 2 => 'A veces me cuesta', 1 => 'Casi siempre me relajo', 0 => 'No, me relajo con facilidad'],
+        6 => [4 => 'Sí, casi todo el día', 3 => 'Sí, gran parte del día', 2 => 'En algunos momentos', 1 => 'Muy poco', 0 => 'No, nada'],
+        7 => [4 => 'Sí, no pude controlarlos', 3 => 'Sí, varias veces', 2 => 'Alguna vez', 1 => 'Casi no', 0 => 'No'],
+        8 => [4 => 'Sí, muchas veces', 3 => 'Sí, varias veces', 2 => 'Una o dos veces', 1 => 'Casi nada', 0 => 'No'],
+        9 => [4 => 'Sí, casi no pude dormir', 3 => 'Sí, me costó bastante', 2 => 'Me costó un poco', 1 => 'Casi nada', 0 => 'No, dormí bien'],
+        10 => [4 => 'Sí, casi todo el tiempo', 3 => 'Sí, con frecuencia', 2 => 'A veces', 1 => 'Rara vez', 0 => 'No, nunca'],
     ];
 
     protected function casts(): array

@@ -7,6 +7,7 @@ use App\Http\Controllers\Puente\Responde;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 
@@ -88,7 +89,12 @@ class CuentaController extends Controller
         ]);
 
         // Envía el correo solo si el usuario existe.
-        Password::sendResetLink($request->only('email'));
+        // Si el servidor de correo falla, se anota en storage/logs/laravel.log (y la página no se rompe).
+        try {
+            Password::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            Log::error('No se pudo enviar el correo para cambiar la contraseña: '.$e->getMessage());
+        }
 
         // Siempre el mismo mensaje, para que nadie pueda averiguar qué correos están registrados.
         return $this->accion('/olvide-contrasena', [

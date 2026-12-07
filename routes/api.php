@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Acciones;
 use App\Http\Controllers\Paginas;
+use App\Http\Controllers\ReporteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -88,4 +89,15 @@ Route::prefix('acciones')->group(function () {
         Route::post('recursos/{id}/favorito', [Acciones\RecursosController::class, 'favorito'])->whereNumber('id');
 
     });
+});
+
+/*
+|--------------------------------------------------------------------------
+| ARCHIVOS: respuestas que no son una página ni un formulario
+|--------------------------------------------------------------------------
+| El puente de Spring las descarga tal cual (por ejemplo, un PDF).
+*/
+Route::prefix('archivos')->middleware('auth:sanctum')->group(function () {
+    // Reporte del historial del usuario, desde la página de perfil
+    Route::get('reporte', [ReporteController::class, 'pdf']);
 });

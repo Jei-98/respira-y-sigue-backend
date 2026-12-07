@@ -7,6 +7,7 @@ use App\Http\Controllers\Puente\Responde;
 use App\Mail\RecordatorioMail;
 use App\Models\Recordatorio;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 class RecordatoriosController extends Controller
@@ -29,7 +30,7 @@ class RecordatoriosController extends Controller
             'dias.*.in' => 'Elige días válidos.',
         ]);
 
-        Recordatorio::create([
+        $recordatorio = Recordatorio::create([
             'user_id' => $request->user()->id,
             'titulo' => $datos['titulo'],
             'hora' => $datos['hora'],
@@ -39,6 +40,20 @@ class RecordatoriosController extends Controller
             'notificar_correo' => $request->boolean('notificar_correo'),
             'activo' => true,
         ]);
+
+        // Si pidió aviso por correo, le llega de una vez un correo de confirmación
+        if ($recordatorio->notificar_correo) {
+            if (! $this->enviarCorreo($request->user()->email, new RecordatorioMail($recordatorio, creado: true))) {
+                return $this->accion('/recordatorios', [
+                    'mensaje' => 'Recordatorio creado.',
+                    'error' => 'No pudimos enviar el correo de confirmación. Revisa la configuración de correo.',
+                ]);
+            }
+
+            return $this->accion('/recordatorios', [
+                'mensaje' => 'Recordatorio creado. Te enviamos un correo de confirmación.',
+            ]);
+        }
 
         return $this->accion('/recordatorios', ['mensaje' => 'Recordatorio creado.']);
     }
@@ -70,11 +85,29 @@ class RecordatoriosController extends Controller
     {
         $this->verificarDueno($request, $recordatorio);
 
-        Mail::to($request->user()->email)->send(new RecordatorioMail($recordatorio));
+        if (! $this->enviarCorreo($request->user()->email, new RecordatorioMail($recordatorio))) {
+            return $this->accion('/recordatorios', [
+                'error' => 'No pudimos enviar el correo. Revisa la configuración de correo.',
+            ]);
+        }
 
         return $this->accion('/recordatorios', [
-            'mensaje' => 'Te enviamos un correo de prueba. Revisa tu bandeja de entrada.',
+            'mensaje' => 'Te enviamos un correo de prueba. Revisa tu bandeja de entrada (y la carpeta de spam).',
         ]);
+    }
+
+    // Envía un correo sin romper la página si el servidor de correo falla; el detalle queda en el log.
+    private function enviarCorreo(string $para, RecordatorioMail $correo): bool
+    {
+        try {
+            Mail::to($para)->send($correo);
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::error('No se pudo enviar un correo de recordatorio: '.$e->getMessage());
+
+            return false;
+        }
     }
 
     // Nadie puede tocar recordatorios de otra persona.

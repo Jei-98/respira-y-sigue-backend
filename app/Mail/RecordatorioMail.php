@@ -13,14 +13,17 @@ class RecordatorioMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public Recordatorio $recordatorio)
+    // $creado = true: es el correo de confirmación que llega al crear el recordatorio
+    public function __construct(public Recordatorio $recordatorio, public bool $creado = false)
     {
     }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: $this->recordatorio->icono.' '.$this->recordatorio->titulo.' - Respira y Sigue',
+            subject: $this->creado
+                ? 'Recordatorio creado: '.$this->recordatorio->titulo.' - Respira y Sigue'
+                : $this->recordatorio->icono.' '.$this->recordatorio->titulo.' - Respira y Sigue',
         );
     }
 
