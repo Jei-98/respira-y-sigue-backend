@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Ya no hay página de login en Laravel: quien no tenga sesión va al login de Spring.
         // (El puente siempre pide JSON, así que a él le llega un 401.)
         $middleware->redirectGuestsTo(fn () => config('app.frontend_url').'/login');
+
+        // 'admin' = solo usuarios administradores (se usa en routes/api.php)
+        $middleware->alias(['admin' => \App\Http\Middleware\EsAdmin::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
