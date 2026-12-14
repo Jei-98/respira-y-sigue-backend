@@ -23,7 +23,13 @@ trait Responde
             'vista' => $vista,
             'datos' => $datos + [
                 'usuario' => $usuario
-                    ? ['id' => $usuario->id, 'name' => $usuario->name, 'email' => $usuario->email]
+                    ? [
+                        'id' => $usuario->id,
+                        'name' => $usuario->name,
+                        'email' => $usuario->email,
+                        // Para mostrar el enlace "Administración" en el menú
+                        'esAdmin' => (bool) $usuario->es_admin,
+                    ]
                     : null,
             ],
         ]);

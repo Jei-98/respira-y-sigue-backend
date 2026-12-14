@@ -101,3 +101,28 @@ Route::prefix('archivos')->middleware('auth:sanctum')->group(function () {
     // Reporte del historial del usuario, desde la página de perfil
     Route::get('reporte', [ReporteController::class, 'pdf']);
 });
+
+/*
+|--------------------------------------------------------------------------
+| ADMINISTRADOR: solo usuarios con es_admin = true
+|--------------------------------------------------------------------------
+| 'auth:sanctum' revisa que haya sesión (si no, 401) y 'admin' que sea
+| administrador (si no, 403). {seccion} = usuarios, ejercicios, recursos,
+| frases o lineas-ayuda (ver app/Support/AdminSecciones.php).
+*/
+Route::middleware(['auth:sanctum', 'admin'])->group(function () {
+    $secciones = 'usuarios|ejercicios|recursos|frases|lineas-ayuda';
+
+    Route::prefix('paginas/admin')->group(function () use ($secciones) {
+        Route::get('/', [Paginas\AdminController::class, 'panel']);
+        Route::get('{seccion}', [Paginas\AdminController::class, 'lista'])->where('seccion', $secciones);
+        Route::get('{seccion}/nuevo', [Paginas\AdminController::class, 'nuevo'])->where('seccion', $secciones);
+        Route::get('{seccion}/{id}/editar', [Paginas\AdminController::class, 'editar'])->where('seccion', $secciones)->whereNumber('id');
+    });
+
+    Route::prefix('acciones/admin')->group(function () use ($secciones) {
+        Route::post('{seccion}', [Acciones\AdminController::class, 'crear'])->where('seccion', $secciones);
+        Route::post('{seccion}/{id}', [Acciones\AdminController::class, 'actualizar'])->where('seccion', $secciones)->whereNumber('id');
+        Route::post('{seccion}/{id}/eliminar', [Acciones\AdminController::class, 'eliminar'])->where('seccion', $secciones)->whereNumber('id');
+    });
+});
